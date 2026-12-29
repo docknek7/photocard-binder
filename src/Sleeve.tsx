@@ -29,10 +29,10 @@ export function Sleeve({ imageId, onUpload, onClear }: SleeveProps) {
           <img src={url} alt="Photocard" draggable={false} />
           <div className="sleeve-actions">
             <button type="button" onClick={() => inputRef.current?.click()}>
-              Replace
+              替换
             </button>
             <button type="button" onClick={onClear}>
-              Remove
+              移除
             </button>
           </div>
         </>
@@ -43,7 +43,7 @@ export function Sleeve({ imageId, onUpload, onClear }: SleeveProps) {
           onClick={() => inputRef.current?.click()}
         >
           <span>+</span>
-          Add photocard
+          放入小卡
         </button>
       )}
     </div>

@@ -71,18 +71,18 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Self-made photocard binder</p>
+          <p className="eyebrow">Photocard collection</p>
           <input
             className="title-input"
             value={meta.title}
             onChange={(event) => update({ ...meta, title: event.target.value })}
-            aria-label="Binder title"
+            aria-label="卡册名称"
           />
         </div>
         <div className="topbar-actions">
-          <p className="count">{filled} cards in binder</p>
+          <p className="count">{filled} / {meta.pages.length * 2} 张</p>
           <button type="button" onClick={addSpread}>
-            Add pages
+            ＋ 加页
           </button>
         </div>
       </header>

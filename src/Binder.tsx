@@ -50,7 +50,7 @@ export function Binder({ title, pages, onUpload, onClear }: BinderProps) {
   return (
     <div className="stage">
       <div className="binder-shell">
-        <div className={`book ${spread === 0 ? 'closed-front' : ''} ${spread === maxSpread ? 'closed-back' : ''}`}>
+        <div className="book" data-position={spread === 0 ? "front" : spread === maxSpread ? "back" : "open"} data-motion={motion}>
           <div className="stack left-stack">
             {motion === 'prev' && prevLeft ? (
               <LeafView leaf={prevLeft} title={title} onUpload={onUpload} onClear={onClear} />
@@ -61,11 +61,7 @@ export function Binder({ title, pages, onUpload, onClear }: BinderProps) {
             )}
           </div>
 
-          <div className="spine" aria-hidden="true">
-            {Array.from({ length: 8 }, (_, index) => (
-              <span key={index} className="ring" />
-            ))}
-          </div>
+          <div className="spine" aria-hidden="true" />
 
           <div className="stack right-stack">
             {motion === 'next' && nextRight ? (
@@ -103,17 +99,17 @@ export function Binder({ title, pages, onUpload, onClear }: BinderProps) {
 
       <div className="controls">
         <button type="button" onClick={() => flip('prev')} disabled={spread === 0 || !!motion}>
-          ← Previous
+          ← 上一页
         </button>
         <p>
           {spread === 0
-            ? 'Front cover'
+            ? '封面'
             : spread === maxSpread
-              ? 'Back cover'
-              : `Spread ${spread} of ${maxSpread - 1}`}
+              ? '封底'
+              : `${spread} / ${maxSpread - 1}`}
         </p>
         <button type="button" onClick={() => flip('next')} disabled={spread === maxSpread || !!motion}>
-          Next →
+          下一页 →
         </button>
       </div>
     </div>
@@ -139,11 +135,10 @@ function LeafView({
     return (
       <div className={`leaf cover ${leaf.side}`}>
         <div className="cover-inner">
-          <p className="cover-kicker">Collectbook</p>
+          <p>聚丙烯小卡册</p>
+          <small>PHOTOCARD ALBUM</small>
           <h2>{title}</h2>
-          <p className="cover-note">
-            {leaf.side === 'front' ? 'Tap a sleeve to add a photocard' : 'End of binder'}
-          </p>
+          <footer>PP  /  2 POCKETS <i aria-hidden="true" /></footer>
         </div>
       </div>
     )
@@ -151,7 +146,7 @@ function LeafView({
 
   return (
     <div className="leaf paper">
-      <p className="page-label">Page {leaf.index + 1}</p>
+      <p className="page-label">{String(leaf.index + 1).padStart(2, '0')}</p>
       <div className="sleeves">
         {leaf.page.slots.map((imageId, slot) => (
           <Sleeve
