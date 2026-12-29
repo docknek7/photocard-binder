@@ -1,3 +1,4 @@
+import { PageTurn } from './PageTurn'
 import { useMemo, useState } from 'react'
 import { Sleeve } from './Sleeve'
 import type { PageRecord } from './storage'
@@ -36,15 +37,16 @@ export function Binder({ title, pages, onUpload, onClear }: BinderProps) {
   const prevLeft = leaves[(spread - 1) * 2]
   const prevRight = leaves[(spread - 1) * 2 + 1]
 
+  const front = motion === 'next' ? right : left
+  const back = motion === 'next' ? nextLeft : prevRight
+
   function flip(direction: 'next' | 'prev') {
     if (motion) return
     if (direction === 'next' && spread >= maxSpread) return
     if (direction === 'prev' && spread <= 0) return
-    setMotion(direction)
-    window.setTimeout(() => {
-      setSpread((value) => value + (direction === 'next' ? 1 : -1))
-      setMotion(null)
-    }, 720)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setSpread(value => value + (direction === 'next' ? 1 : -1))
+    } else setMotion(direction)
   }
 
   return (
@@ -81,26 +83,17 @@ export function Binder({ title, pages, onUpload, onClear }: BinderProps) {
             )}
           </div>
 
-          {motion === 'next' && right && nextLeft && (
-            <div className="turning turn-next">
-              <div className="face front">
-                <LeafView leaf={right} title={title} onUpload={onUpload} onClear={onClear} />
-              </div>
-              <div className="face back">
-                <LeafView leaf={nextLeft} title={title} onUpload={onUpload} onClear={onClear} />
-              </div>
-            </div>
-          )}
-
-          {motion === 'prev' && left && prevRight && (
-            <div className="turning turn-prev">
-              <div className="face front">
-                <LeafView leaf={left} title={title} onUpload={onUpload} onClear={onClear} />
-              </div>
-              <div className="face back">
-                <LeafView leaf={prevRight} title={title} onUpload={onUpload} onClear={onClear} />
-              </div>
-            </div>
+          {motion && front && back && (
+            <PageTurn
+              direction={motion}
+              rigid={front.kind === 'cover' || back.kind === 'cover'}
+              front={<LeafView leaf={front} title={title} onUpload={onUpload} onClear={onClear} />}
+              back={<LeafView leaf={back} title={title} onUpload={onUpload} onClear={onClear} />}
+              finish={() => {
+                setSpread(value => value + (motion === 'next' ? 1 : -1))
+                setMotion(null)
+              }}
+            />
           )}
         </div>
       </div>
