@@ -221,7 +221,8 @@ footer i {
 .turn, .surface { transform-style: preserve-3d; z-index: 3 }
 .surface, .cast { left:50%; width:50% }
 .cast { background:#403a2e; filter:blur(2cqw); transform-origin:left }
-.segment { right:auto; will-change:transform }
+.surface { transform-origin:left }
+.segment { transform-origin:0 0; right:auto; will-change:transform }
 .slice { overflow:hidden }
 .slice > div { position:absolute; height:100% }
 .slice::after { content:""; position:absolute; inset:0; background:rgba(37,34,25,var(--shade)) }

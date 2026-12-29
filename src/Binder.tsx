@@ -1,3 +1,4 @@
+import { pocketLoads } from './sheet'
 import { PageTurn } from './PageTurn'
 import { useMemo, useState } from 'react'
 import { Sleeve } from './Sleeve'
@@ -86,6 +87,8 @@ export function Binder({ title, pages, onUpload, onClear }: BinderProps) {
           {motion && front && back && (
             <PageTurn
               direction={motion}
+              {...pocketLoads(front.kind === 'page' ? front.page : undefined,
+                back.kind === 'page' ? back.page : undefined)}
               rigid={front.kind === 'cover' || back.kind === 'cover'}
               front={<LeafView leaf={front} title={title} onUpload={onUpload} onClear={onClear} />}
               back={<LeafView leaf={back} title={title} onUpload={onUpload} onClear={onClear} />}
