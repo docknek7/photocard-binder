@@ -209,7 +209,14 @@ footer i {
 .sleeve:hover .sleeve-actions, .sleeve:focus-within .sleeve-actions { opacity: 1 }
 .sleeve-actions button { background: #333b; color: white; font-size: 12px; padding: 7px 10px }
 .sleeve-actions button:hover { background: #333 }
-@media (hover: none) { .sleeve-actions { opacity: 1 } }
+.card-menu { position:absolute; inset:0; width:100%; height:100% }
+.card-menu:hover:enabled { background:transparent }
+.sleeve-actions { pointer-events:none }
+.sleeve:hover .sleeve-actions, .sleeve:focus-within .sleeve-actions { pointer-events:auto }
+@media (hover:none) {
+  .sleeve:hover:not(:focus-within) .sleeve-actions { opacity:0; pointer-events:none }
+  .sleeve-actions button { min-height:36px }
+}
 @media (max-width: 550px) {
   .topbar, .topbar-actions, .controls { gap: 8px }
   .topbar-actions button { padding: 9px }
@@ -239,3 +246,63 @@ footer i {
 .login button:first-child { background: #44443e; color: white }
 .loading { display: grid; height: 100%; place-items: center; color: #666; font-size: 12px }
 
+.app {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.import-bar {
+  text-align: center;
+  padding-bottom: 18px;
+  font-size: 12px;
+  color: #73736a;
+}
+.import-bar button {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 30px;
+  background: #44463e;
+  color: #fffefa;
+  font-size: 15px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+.import-bar button:hover:enabled { background: #34362e }
+button { touch-action: manipulation }
+.login input { min-width: 0; font-size: 16px }
+@media (max-width: 550px) {
+  .stage { gap: 14px; padding-block: 16px }
+  .account button { min-height: 40px; font-size: 13px }
+  .account { gap: 2px }
+  .topbar { padding-block: 14px }
+  .import-bar button { width: min(78vw, 335px) }
+}
+@media (min-width:551px) {
+  .binder-shell { width: min(78vw, 54svh, 640px) }
+  .controls button:first-child { right: calc(50% + min(39vw,27svh,320px) + 18px) }
+  .controls button:last-child { left: calc(50% + min(39vw,27svh,320px) + 18px) }
+}
+.stage[data-pockets="2"] .pocket-count::before { content: "2 POCKETS" }
+.stage[data-pockets="1"] .pocket-count::before { content: "1 POCKET" }
+.pocket-count { margin-right: auto; padding-left: .5em }
+.stage[data-pockets="1"] .book { aspect-ratio: 1.35 }
+.stage[data-pockets="1"] .sleeves { grid-template-rows: minmax(0,1fr) }
+.stage[data-pockets="1"] .cover::before { background-image: linear-gradient(90deg,#999b923d,#fff9 2%,#b5b7b040 6%,#999b9390 7%,white 7.6%,transparent 9%) }
+.stage[data-pockets="1"] .cover-inner { bottom: 10%; padding-block: 2.2cqw }
+.layout-toggle { display: flex; align-items:center; gap: 6px }
+.grid-icon { width: 12px; height: 16px; border:1px solid; border-radius:2px; display:inline-grid; align-items:center }
+.grid-2::after { content:""; border-top:1px solid }
+@media (min-width:551px) {
+  .stage[data-pockets="1"] .binder-shell { width:min(78vw,85svh,800px) }
+  .stage[data-pockets="1"] .controls button:first-child { right:calc(50% + min(39vw,42.5svh,400px) + 12px) }
+  .stage[data-pockets="1"] .controls button:last-child { left:calc(50% + min(39vw,42.5svh,400px) + 12px) }
+}
+@media (max-width:550px) {
+  .topbar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px }
+  .topbar-actions { display:grid; grid-template-columns:auto auto; gap:6px }
+  .topbar-actions .count { grid-column:1/-1; text-align:right; font-size:11px }
+  .topbar-actions button { padding:7px 9px }
+  .title-input { width:100% }
+  .eyebrow { font-size:clamp(7px,1.95vw,9px) }
+}

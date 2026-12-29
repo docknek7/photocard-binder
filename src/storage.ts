@@ -8,6 +8,27 @@ export type PageRecord = {
   slots: Array<string | null>
 }
 
+export type Grid = 1 | 2
+
+export function newPage(size: Grid): PageRecord {
+  return {id: crypto.randomUUID(), slots: Array(size).fill(null)}
+}
+
+export function layout(meta: BinderMeta): Grid {
+  return meta.pages[0]?.slots.length === 1 ? 1 : 2
+}
+
+// Keep intentional gaps and all card IDs, including those on the reverse side.
+export function reflow(meta: BinderMeta, size: Grid): BinderMeta {
+  if (layout(meta) === size) return meta
+  const slots = meta.pages.flatMap(page => page.slots)
+  const count = 2 * Math.ceil(slots.length / (2 * size))
+  return {...meta, pages: Array.from({length:count}, (_, index) => ({
+    id: crypto.randomUUID(),
+    slots: Array.from({length:size}, (_, slot) => slots[index * size + slot] ?? null),
+  }))}
+}
+
 export type BinderMeta = {
   title: string
   pages: PageRecord[]
@@ -16,10 +37,7 @@ export type BinderMeta = {
 export function defaultMeta(): BinderMeta {
   return {
     title: 'My Photocard Binder',
-    pages: Array.from({ length: 6 }, () => ({
-      id: crypto.randomUUID(),
-      slots: [null, null],
-    })),
+    pages: Array.from({ length: 6 }, () => newPage(2)),
   }
 }
 
@@ -33,7 +51,7 @@ export function loadMeta(): BinderMeta {
       title: parsed.title || 'My Photocard Binder',
       pages: parsed.pages.map((page) => ({
         id: page.id || crypto.randomUUID(),
-        slots: [page.slots?.[0] ?? null, page.slots?.[1] ?? null],
+        slots: Array.from({length: layout(parsed)}, (_, i) => page.slots?.[i] ?? null),
       })),
     }
   } catch {

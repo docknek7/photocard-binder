@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react'
 type TurnProps = {
   direction: 'next' | 'prev'
   rigid: boolean
+  single: boolean
   upper: number
   lower: number
   front: ReactNode
@@ -11,7 +12,7 @@ type TurnProps = {
   finish: () => void
 }
 
-export function PageTurn({ direction, rigid, upper, lower, front, back, finish }: TurnProps) {
+export function PageTurn({ direction, rigid, upper, lower, single, front, back, finish }: TurnProps) {
   const sources = useRef<HTMLDivElement>(null)
   const surface = useRef<HTMLDivElement>(null)
   const shadow = useRef<HTMLDivElement>(null)
@@ -56,7 +57,7 @@ export function PageTurn({ direction, rigid, upper, lower, front, back, finish }
         faces[1].hidden = normalZ >= 0
         part.style.setProperty('--shade', String(.21 * (1 - normalZ ** 2)))
       }
-    }, width, height, rigid, upper, lower)
+    }, width, height, rigid, upper, lower, single)
 
     const observer = new MutationObserver(() => copies.forEach(copy => copy()))
     observer.observe(templates, {childList:true, subtree:true, characterData:true})
@@ -77,7 +78,7 @@ export function PageTurn({ direction, rigid, upper, lower, front, back, finish }
       cancelAnimationFrame(frame)
       root.replaceChildren()
     }
-  }, [direction, rigid, upper, lower])
+  }, [direction, rigid, upper, lower, single])
 
   return <div className="turn" inert aria-hidden="true">
     <div ref={sources} hidden>

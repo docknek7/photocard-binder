@@ -18,9 +18,9 @@ function simulate(upper, lower, rigid = false) {
 test('both faces stiffen the same pocket in either direction', () => {
   const a = {slots:['a', null]}
   const b = {slots:['b', 'c']}
-  assert.deepEqual(pocketLoads(a,b), {upper:2,lower:1})
+  assert.deepEqual(pocketLoads(a,b), {upper:2,lower:1,single:false})
   assert.deepEqual(pocketLoads(a,b), pocketLoads(b,a))
-  assert.deepEqual(pocketLoads(), {upper:0,lower:0})
+  assert.deepEqual(pocketLoads(), {upper:0,lower:0,single:false})
 })
 
 test('rigid card span stays flat, empty opposite corners curl in opposite directions', () => {

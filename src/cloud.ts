@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { defaultMeta, type BinderMeta } from './storage'
+import { defaultMeta, layout, type BinderMeta } from './storage'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -14,9 +14,9 @@ export async function readAlbum(owner: string, share: string | null): Promise<Al
   if (result.error) throw result.error
   if (result.data) {
     const row = result.data as Album
-    const valid = typeof row.meta.title === 'string' && row.meta.pages.length > 0 &&
+    const valid = typeof row.meta.title === 'string' && Array.isArray(row.meta.pages) && row.meta.pages.length > 0 && row.meta.pages.length % 2 === 0 &&
       row.meta.pages.every(page => typeof page.id === 'string' && Array.isArray(page.slots) &&
-        page.slots.length === 2 && page.slots.every(path => path === null ||
+        page.slots.length === layout(row.meta) && page.slots.every(path => path === null ||
           (typeof path === 'string' && path.startsWith(row.owner + '/') &&
             /^[a-f0-9-]{36}\/[a-f0-9-]{36}\.jpg$/.test(path))))
     if (!valid) throw Error('Invalid album')

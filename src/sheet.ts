@@ -4,7 +4,7 @@ import type { PageRecord } from './storage'
 export function pocketLoads(front?: PageRecord, back?: PageRecord) {
   const count = (slot: number) =>
     Number(!!front?.slots[slot]) + Number(!!back?.slots[slot])
-  return { upper: count(0), lower: count(1) }
+  return { upper: count(0), lower: count(1), single: (front ?? back)?.slots.length === 1 }
 }
 
 type Paint = (transform: string, normalZ: number) => void
@@ -72,9 +72,9 @@ function freeCorner(panel: Panel, left: number, span: number, height: number, bo
 }
 
 export function createSheet(panel: Panel, width: number, height: number,
-  rigid: boolean, upper: number, lower: number) {
+  rigid: boolean, upper: number, lower: number, single = false) {
   const cards = rigid ? 0 : upper + lower
-  const onePocket = cards > 0 && (!upper || !lower)
+  const onePocket = !single && cards > 0 && (!upper || !lower)
   const duration = rigid ? 720 : 980 + 45 * cards
   const links: { size: number; u: number; paint: (transform: string, angle: number, t: number) => void }[] = []
 

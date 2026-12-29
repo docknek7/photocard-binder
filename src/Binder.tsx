@@ -5,6 +5,7 @@ import { Sleeve } from './Sleeve'
 import type { PageRecord } from './storage'
 
 type BinderProps = {
+  initialSpread?: number
   title: string
   pages: PageRecord[]
   onUpload: (pageId: string, slot: number, file: File) => void
@@ -16,7 +17,7 @@ type Leaf =
   | { kind: 'cover'; side: 'front' | 'back' }
   | { kind: 'page'; page: PageRecord; index: number }
 
-export function Binder({ title, pages, onUpload, onClear }: BinderProps) {
+export function Binder({ initialSpread = 0, title, pages, onUpload, onClear }: BinderProps) {
   const leaves = useMemo<Leaf[]>(() => {
     return [
       { kind: 'blank' },
@@ -27,7 +28,7 @@ export function Binder({ title, pages, onUpload, onClear }: BinderProps) {
     ]
   }, [pages])
 
-  const [spread, setSpread] = useState(0)
+  const [spread, setSpread] = useState(initialSpread)
   const [motion, setMotion] = useState<'next' | 'prev' | null>(null)
   const maxSpread = Math.max(0, Math.ceil(leaves.length / 2) - 1)
 
@@ -51,7 +52,7 @@ export function Binder({ title, pages, onUpload, onClear }: BinderProps) {
   }
 
   return (
-    <div className="stage" onKeyDown={event => {
+    <div className="stage" data-pockets={pages[0].slots.length} onKeyDown={event => {
       if (event.key === 'ArrowLeft') flip('prev')
       if (event.key === 'ArrowRight') flip('next')
     }}>
@@ -142,7 +143,7 @@ function LeafView({
           <p>聚丙烯小卡册</p>
           <small>PHOTOCARD ALBUM</small>
           <h2>{title}</h2>
-          <footer>PP  /  2 POCKETS <i aria-hidden="true" /></footer>
+          <footer>PP  /  <span className="pocket-count" /> <i aria-hidden="true" /></footer>
         </div>
       </div>
     )

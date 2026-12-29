@@ -30,6 +30,8 @@ export function Sleeve({ imageId, onUpload, onClear }: SleeveProps) {
       {url ? (
         <>
           <img src={url} alt="Photocard" draggable={false} />
+          {!shared && <button type="button" className="card-menu" aria-label="小卡操作"
+            onClick={e=>e.currentTarget.focus()}/>}
           {!shared && <div className="sleeve-actions">
             <button type="button" onClick={() => inputRef.current?.click()}>
               替换
