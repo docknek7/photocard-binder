@@ -1,37 +1,28 @@
 import { useEffect, useState } from 'react'
 import { getImage } from './storage'
-
-const urlCache = new Map<string, string>()
+import { cards } from './cloud'
 
 export function useObjectUrl(imageId: string | null) {
-  const [url, setUrl] = useState<string | null>(
-    imageId ? (urlCache.get(imageId) ?? null) : null,
-  )
-
+  const [loaded, setLoaded] = useState<{id:string; url:string} | null>(null)
   useEffect(() => {
-    if (!imageId) {
-      setUrl(null)
-      return
-    }
-
-    const cached = urlCache.get(imageId)
-    if (cached) {
-      setUrl(cached)
-      return
-    }
-
+    if (!imageId) return
     let cancelled = false
-    getImage(imageId).then((blob) => {
-      if (cancelled || !blob) return
-      const next = URL.createObjectURL(blob)
-      urlCache.set(imageId, next)
-      setUrl(next)
+    let url = ''
+    const request = imageId.includes('/')
+      ? cards!.download(imageId).then(({data}) => data)
+      : getImage(imageId)
+    request.then(blob => {
+      if (!cancelled) {
+        if (blob) url = URL.createObjectURL(blob)
+        setLoaded({id:imageId,url})
+      }
+    }).catch(() => {
+      if (!cancelled) setLoaded({id:imageId,url:''})
     })
-
     return () => {
       cancelled = true
+      if (url) URL.revokeObjectURL(url)
     }
   }, [imageId])
-
-  return url
+  return loaded?.id === imageId ? loaded.url : null
 }
