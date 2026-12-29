@@ -57,12 +57,13 @@ button:disabled { opacity: .35; cursor: default }
   justify-items: center;
   align-items: center;
   align-content: center;
-  gap: 4svh;
+  position: relative;
+  gap: 24px;
   padding: 24px 0;
 }
 .controls p { width: 70px; text-align: center }
 .binder-shell {
-  width: min(86vw, 62svh, 640px);
+  width: min(78vw, 60svh, 640px);
   container-type: inline-size;
 }
 .book {
@@ -86,7 +87,7 @@ button:disabled { opacity: .35; cursor: default }
   box-shadow: inset 0 0 0 2px #ffffffaf, inset 0 0 10px #8b8f8738, 0 2px #cbcdc6;
 }
 .left-stack .leaf, .cover.back { border-radius: 2cqw 3px 3px 2cqw }
-.leaf::after {
+.cover::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -95,7 +96,7 @@ button:disabled { opacity: .35; cursor: default }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='145' height='145'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.24' d='M0 0h145v145H0z'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
 }
-.blank::after { display: none }
+
 .cover::before {
   content: "";
   position: absolute;
@@ -140,7 +141,54 @@ footer i {
   pointer-events: none;
 }
 .book:not([data-position="open"]) .spine { display: none }
-.paper { padding: 3cqw 4cqw 5cqw }
+.leaf.paper {
+  padding: 2.5cqw 3cqw 5cqw;
+  border: 1px solid #a7aea86b;
+  border-radius: 1cqw;
+  background:
+    linear-gradient(90deg,#fff9,transparent 2%,transparent 95%,#99a09928 99%,#fff9),
+    linear-gradient(145deg,#cfd6d2,#f4f5f1 36%,#d8dedb 76%,#f4f5f1);
+  box-shadow: inset 0 0 0 1px #fffc,0 1px #b9c0ba,0 3px #f6f7f2,0 4px #cbd0ca;
+  cursor: pointer;
+}
+.cover { cursor: pointer }
+.right-stack .paper {
+  background: linear-gradient(90deg,#fff9,#99a09930 2%,transparent 7%),
+    linear-gradient(120deg,#d4dad6,#f4f6f2 56%,#cdd5d0);
+}
+.paper::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  background: url('./assets/film.svg') center / 100% 100%;
+  transition: opacity .45s;
+}
+.right-stack .paper::after { transform: scaleY(-1); opacity: .84 }
+.turning .paper::after { animation: gloss .72s ease-in-out }
+@keyframes gloss { 50% { background-position: 65% center; background-size: 150% 100%; opacity: .45 } }
+.controls button {
+  position: absolute;
+  top: calc(50% - 21px);
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: clamp(40px,10vw,52px);
+  height: 72px;
+  font: 36px/1 Arial;
+  color: #67675e;
+  border-radius: 25px;
+}
+.controls button:first-child { right: calc(50% + min(39vw,30svh,320px) + min(2vw,22px)) }
+.controls button:last-child { left: calc(50% + min(39vw,30svh,320px) + min(2vw,22px)) }
+.controls button:disabled { visibility: hidden }
+.controls button:hover:enabled { background:#ffffffbc; box-shadow:0 4px 16px #47382012 }
+.controls p { line-height: 18px }
+@media (max-width: 420px) {
+  .controls button:first-child { right: calc(95vw - 40px) }
+  .controls button:last-child { left: calc(95vw - 40px) }
+}
 .page-label { position: absolute; bottom: 1.3cqw; font-size: 2cqw; color: #74766e }
 .right-stack .page-label { right: 4cqw }
 .sleeves {
@@ -154,19 +202,22 @@ footer i {
   position: relative;
   overflow: hidden;
   padding: 1.6cqw;
-  border: 1px solid #fff;
-  border-top-color: #bfc1bb;
-  box-shadow: 0 1px 2px #62665b44,inset 0 0 4px #74786f33;
-  background: #ffffff4d;
+  border-inline: 1px solid #ffffffc9;
+  border-radius: .4cqw;
+  box-shadow: 0 -1px 1px #6c786b45, inset 0 2px 1px #fff, 0 1px #fff;
+  background: linear-gradient(105deg,#acb7b21c,#fff5 18%,transparent 58%,#a2ada71c);
 }
 .sleeve::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  border-bottom: 2px dotted #b4b7ae70;
-  background: linear-gradient(115deg,#fff4,transparent 20%,#fff2 34%,transparent 35%,transparent 85%,#fff5);
+  background:
+    repeating-linear-gradient(90deg,#9ba69e60 0 1px,#fffc 1px 3px) bottom / 100% 2px no-repeat,
+    linear-gradient(178deg,#fff9,transparent 3% 97%,#fff6),
+    linear-gradient(95deg,#fff7,transparent 3% 97%,#fff7);
 }
+.sleeve-actions { z-index: 2; cursor: default }
 .sleeve img, .sleeve-add { width: 100%; height: 100% }
 .sleeve img { object-fit: contain; border-radius: 1.5cqw }
 .sleeve-add { font-size: clamp(11px,2.4cqw,15px); color: #73766d }
@@ -250,3 +301,4 @@ footer i {
 .login button { margin-right: 8px }
 .login button:first-child { background: #44443e; color: white }
 .loading { display: grid; height: 100%; place-items: center; color: #666; font-size: 12px }
+

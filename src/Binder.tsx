@@ -48,9 +48,17 @@ export function Binder({ title, pages, onUpload, onClear }: BinderProps) {
   }
 
   return (
-    <div className="stage">
+    <div className="stage" onKeyDown={event => {
+      if (event.key === 'ArrowLeft') flip('prev')
+      if (event.key === 'ArrowRight') flip('next')
+    }}>
       <div className="binder-shell">
-        <div className="book" data-position={spread === 0 ? "front" : spread === maxSpread ? "back" : "open"} data-motion={motion}>
+        <div className="book" onClick={event => {
+          const target = event.target as Element
+          if (target.closest("button,input,.sleeve-actions")) return
+          const side = target.closest(".stack")
+          if (side && !side.querySelector(".blank")) flip(side.classList.contains("left-stack") ? "prev" : "next")
+        }} data-position={spread === 0 ? "front" : spread === maxSpread ? "back" : "open"} data-motion={motion}>
           <div className="stack left-stack">
             {motion === 'prev' && prevLeft ? (
               <LeafView leaf={prevLeft} title={title} onUpload={onUpload} onClear={onClear} />
@@ -98,18 +106,18 @@ export function Binder({ title, pages, onUpload, onClear }: BinderProps) {
       </div>
 
       <div className="controls">
-        <button type="button" onClick={() => flip('prev')} disabled={spread === 0 || !!motion}>
-          ← 上一页
+        <button aria-label="上一页" title="上一页" type="button" onClick={() => flip('prev')} disabled={spread === 0 || !!motion}>
+          <span aria-hidden="true">‹</span>
         </button>
-        <p>
+        <p aria-live="polite">
           {spread === 0
             ? '封面'
             : spread === maxSpread
               ? '封底'
               : `${spread} / ${maxSpread - 1}`}
         </p>
-        <button type="button" onClick={() => flip('next')} disabled={spread === maxSpread || !!motion}>
-          下一页 →
+        <button aria-label="下一页" title="下一页" type="button" onClick={() => flip('next')} disabled={spread === maxSpread || !!motion}>
+          <span aria-hidden="true">›</span>
         </button>
       </div>
     </div>
